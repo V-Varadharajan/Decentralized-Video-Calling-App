@@ -1,4 +1,45 @@
 document.addEventListener("DOMContentLoaded", () => {
+  // Ensure mobile inline playback behavior
+  const ensureInlineVideoAttributes = () => {
+    document.querySelectorAll("video").forEach((v) => {
+      v.setAttribute("playsinline", "");
+      v.setAttribute("webkit-playsinline", "");
+    });
+  };
+
+  const safePlay = async (video) => {
+    if (!video) return;
+    try {
+      if (video.paused) await video.play();
+    } catch (e) {
+      const resume = () => {
+        video.play().catch(() => {});
+        document.removeEventListener("touchend", resume);
+        document.removeEventListener("click", resume);
+      };
+      document.addEventListener("touchend", resume, { once: true });
+      document.addEventListener("click", resume, { once: true });
+    }
+  };
+
+  const attachStream = async (videoEl, stream, mute = false) => {
+    if (!videoEl) return;
+    if (mute) videoEl.muted = true;
+    videoEl.srcObject = stream;
+    await safePlay(videoEl);
+  };
+
+  const getMobileConstraints = (facing = "user") => ({
+    audio: true,
+    video: {
+      facingMode: { ideal: facing },
+      width: { ideal: 1280, max: 1280 },
+      height: { ideal: 720, max: 720 },
+      frameRate: { ideal: 24, max: 30 },
+    },
+  });
+
+  ensureInlineVideoAttributes();
   const createUserBtn = document.getElementById("create-user");
   const username = document.getElementById("username");
   const allusersHtml = document.getElementById("allusers");
@@ -33,8 +74,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // ========== Init Video ==========
   async function startMyVideo() {
     try {
-      localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-      localVideo.srcObject = localStream;
+      localStream = await navigator.mediaDevices.getUserMedia(getMobileConstraints("user"));
+      await attachStream(localVideo, localStream, true);
     } catch (error) {
       console.error("Error accessing media devices:", error);
     }
@@ -54,7 +95,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       peerConnection.ontrack = (event) => {
         if (event.streams && event.streams[0]) {
-          remoteVideo.srcObject = event.streams[0];
+          attachStream(remoteVideo, event.streams[0]);
         }
       };
 

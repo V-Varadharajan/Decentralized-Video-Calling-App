@@ -90,19 +90,18 @@
       
 
       <!-- Video streams container -->
-      <div class="video-streams">
+  <div class="video-streams">
         <div id="call-status" class="hidden"></div>
         <!-- Remote participant (fills full area) -->
-        <div class="remote-video">
-            <video id="remoteVideo" autoplay playsinline></video>
+    <div class="remote-video">
+      <video id="remoteVideo" autoplay playsinline webkit-playsinline></video>
         </div>
 
         <!-- Local preview (floats bottom-right) -->
-        <div class="local-video">
-            <video id="localVideo" autoplay muted playsinline></video>
+    <div class="local-video">
+      <video id="localVideo" autoplay muted playsinline webkit-playsinline></video>
         </div>
-        </div>
-      </div>
+    </div>
 
       <!-- =========================
            Controls (bottom center) — preserve IDs used by JS
